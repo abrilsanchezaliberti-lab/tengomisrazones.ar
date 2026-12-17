@@ -23,7 +23,7 @@
 <script>try { var p0 = localStorage.getItem("paleta"); if (["cafe", "terracota", "rojo", "azul"].indexOf(p0) > -1) document.documentElement.setAttribute("data-paleta", p0); } catch (e) {}</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;600;800;900&family=Manrope:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@300;400;500;600;800;900&family=Manrope:wght@400;500;700;800&family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;1,6..72,400&display=swap">
 <style>
 :root {
   --paper: #f8f8f6; --ink: #0b0b0c; --ink-soft: #5d5d62; --rule: #0b0b0c; --hair: #d4d4d1;
@@ -181,7 +181,67 @@ aside.side { display: flex; flex-direction: column; gap: 28px; }
 .burb.mia.fallido { margin-left: 34px; }
 .burb.fallido::before { content: "!"; position: absolute; left: -30px; top: 50%; transform: translateY(-50%); width: 20px; height: 20px; border-radius: 50%; background: #d93025; color: #fff; font: 700 13px/20px var(--f-head); text-align: center; }
 .burb-err { flex-basis: 100%; text-align: right; font-family: var(--f-head); font-size: 11px; font-weight: 600; color: #d93025; }
-/* Índice */
+/* De qué escribo: en la portada, un anillo 3D de tarjetas abajo del título (secciones en negrita,
+   entradas en letra fina). Gira solo, con el scroll de la página y arrastrando. Link destacado arriba. */
+.nav a.nav-temas { border: 1.5px solid var(--ink); border-radius: 999px; padding: 3px 12px; font-weight: 600; }
+.nav a.nav-temas:hover { background: var(--ink); color: var(--paper); text-decoration: none; }
+.anillo { --R: 440px; --cw: 124px; --ch: 164px; position: relative; height: 560px; margin: 0 0 8px; perspective: 3000px; perspective-origin: 50% 50%; overflow: hidden; touch-action: pan-y; user-select: none; -webkit-user-select: none; cursor: grab; }
+.anillo.arrastrando { cursor: grabbing; }
+.anillo-r { position: absolute; left: 50%; top: 51%; width: 0; height: 0; transform-style: preserve-3d; }
+.carta-a { position: absolute; left: calc(var(--cw) / -2); top: calc(var(--ch) / -2); width: var(--cw); height: var(--ch); transform-style: preserve-3d; transform: rotateY(var(--ang)) translateZ(var(--R)) rotateY(90deg); color: var(--ink); text-decoration: none; -webkit-user-drag: none; }
+.cara { position: absolute; inset: 0; display: flex; flex-direction: column; justify-content: space-between; gap: 6px; padding: 12px 12px 14px; background: var(--paper); border: 1px solid color-mix(in srgb, var(--ink) 30%, var(--paper)); box-shadow: inset 0 0 0 1px var(--paper); backface-visibility: hidden; -webkit-backface-visibility: hidden; overflow: hidden; }
+.cara.dorso { transform: rotateY(180deg); }
+.cara small { font-size: 9.5px; font-weight: 600; text-transform: uppercase; letter-spacing: .02em; line-height: 1.15; color: var(--ink-soft); }
+.cara b { font-weight: 300; font-size: 14px; line-height: 1.18; letter-spacing: -0.01em; overflow-wrap: break-word; }
+.carta-a.sec .cara { background: var(--ink); color: var(--paper); border-color: var(--ink); justify-content: flex-end; }
+.carta-a.sec .cara b { font-weight: 900; text-transform: uppercase; font-size: 16px; line-height: .98; letter-spacing: -0.03em; hyphens: auto; }
+/* Entradas de colores. Blanco y negro: colores eléctricos. Las otras paletas usan sus propios tonos. */
+.carta-a[class*=" c"] .cara { background: var(--cb); color: var(--ct); border-color: color-mix(in srgb, var(--ct) 25%, var(--cb)); }
+.carta-a[class*=" c"] .cara small { color: inherit; opacity: .72; }
+:root:not([data-paleta]) .carta-a.c0 { --cb: #ff2e88; --ct: #fff; }
+:root:not([data-paleta]) .carta-a.c1 { --cb: #ffe500; --ct: #0b0b0c; }
+:root:not([data-paleta]) .carta-a.c2 { --cb: #2a3bff; --ct: #fff; }
+:root:not([data-paleta]) .carta-a.c3 { --cb: #22e07a; --ct: #0b0b0c; }
+:root:not([data-paleta]) .carta-a.c4 { --cb: #ff5c1a; --ct: #fff; }
+:root:not([data-paleta]) .carta-a.c5 { --cb: #3fd6ff; --ct: #0b0b0c; }
+[data-paleta="cafe"] .carta-a.c0, [data-paleta="cafe"] .carta-a.c3 { --cb: #88b6ce; --ct: #542916; }
+[data-paleta="cafe"] .carta-a.c1, [data-paleta="cafe"] .carta-a.c4 { --cb: #b79858; --ct: #2a1409; }
+[data-paleta="cafe"] .carta-a.c2 { --cb: #542916; --ct: #f2ede2; }
+[data-paleta="cafe"] .carta-a.c5 { --cb: #f2ede2; --ct: #542916; }
+[data-paleta="terracota"] .carta-a.c0, [data-paleta="terracota"] .carta-a.c3 { --cb: #c06225; --ct: #fff6ea; }
+[data-paleta="terracota"] .carta-a.c1, [data-paleta="terracota"] .carta-a.c4 { --cb: #9cb9b7; --ct: #2e211b; }
+[data-paleta="terracota"] .carta-a.c2 { --cb: #eae0c7; --ct: #2e211b; }
+[data-paleta="terracota"] .carta-a.c5 { --cb: #e9a36f; --ct: #2e211b; }
+[data-paleta="rojo"] .carta-a.c0, [data-paleta="rojo"] .carta-a.c3 { --cb: #e3261e; --ct: #fbf6ef; }
+[data-paleta="rojo"] .carta-a.c1, [data-paleta="rojo"] .carta-a.c4 { --cb: #fbf6ef; --ct: #e3261e; }
+[data-paleta="rojo"] .carta-a.c2, [data-paleta="rojo"] .carta-a.c5 { --cb: #f7b8b0; --ct: #6d0f0a; }
+[data-paleta="azul"] .carta-a.c0, [data-paleta="azul"] .carta-a.c3 { --cb: #1f45e0; --ct: #f7f8fc; }
+[data-paleta="azul"] .carta-a.c1, [data-paleta="azul"] .carta-a.c4 { --cb: #f7f8fc; --ct: #1f45e0; }
+[data-paleta="azul"] .carta-a.c2, [data-paleta="azul"] .carta-a.c5 { --cb: #b9c7fb; --ct: #0e1f6b; }
+.carta-a:hover .cara, .carta-a:focus-visible .cara, .carta-a.frente .cara { border-color: var(--ink); box-shadow: inset 0 0 0 2px var(--ink); }
+.carta-a.sec:hover .cara, .carta-a.sec.frente .cara { box-shadow: inset 0 0 0 3px var(--accent); }
+.carta-a:focus-visible { outline: none; }
+.anillo-cap { position: absolute; left: 0; top: 14px; z-index: 2; max-width: min(360px, 60%); pointer-events: none; }
+.anillo-lab { display: block; font-size: 12px; font-weight: 800; text-transform: uppercase; letter-spacing: .04em; margin-bottom: 10px; }
+.anillo-cap a { pointer-events: auto; color: var(--ink); text-decoration: none; display: block; }
+.anillo-cap a:hover .anillo-t { text-decoration: underline; text-underline-offset: 4px; }
+.anillo-sec { display: block; font-weight: 900; text-transform: uppercase; font-size: 15px; letter-spacing: -0.01em; }
+.anillo-t { display: block; font-weight: 300; font-size: 22px; line-height: 1.15; min-height: 1.15em; }
+.anillo-pie { position: absolute; left: 0; right: 0; bottom: 10px; z-index: 2; display: flex; justify-content: space-between; align-items: baseline; gap: 12px; pointer-events: none; }
+.anillo-pie span { font-size: 13px; color: var(--ink-soft); }
+.anillo-pie a { pointer-events: auto; font-size: 13px; color: var(--ink); }
+@media (max-width: 720px) {
+  .anillo { --R: 150px; --cw: 84px; --ch: 112px; height: 380px; perspective: 1600px; }
+  .anillo-r { top: 54%; }
+  .cara { padding: 8px 8px 9px; }
+  .cara small { font-size: 8px; }
+  .cara b { font-size: 11.5px; }
+  .carta-a.sec .cara b { font-size: 12.5px; }
+  .anillo-t { font-size: 18px; }
+  .anillo-sec { font-size: 13px; }
+}
+.cat-f { font-weight: 800; font-size: 20px; }
+/* Índice (página "De qué escribo") */
 .indice-sub { margin: -16px 0 32px; font-family: var(--f-read); font-style: italic; font-size: 18px; color: var(--ink-soft); }
 .indice-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(260px, 1fr)); gap: 0 32px; }
 .cat { border-top: 1px solid var(--rule); padding-block: 14px 24px; min-width: 0; }
@@ -493,7 +553,7 @@ a:focus-visible, input:focus-visible, button:focus-visible { outline: 2px solid 
   <header class="bar">
     <a class="brand" href="#">Una tal_</a>
     <nav class="nav" aria-label="Secciones">
-      <span class="links"><a href="#">Portada</a><a href="#indice">Índice</a><a href="#sobre">Sobre Una tal_</a></span>
+      <span class="links"><a href="#">Inicio</a><a href="#indice" class="nav-temas">De qué escribo</a><a href="#sobre">Sobre Una tal_</a></span>
       <form class="q-top" role="search" id="q-form"><input id="q-top" type="search" placeholder="Buscar…" aria-label="Buscar en las notas" autocomplete="off"></form>
       <span class="paletas" role="group" aria-label="Colores">
         <span class="lab-p">Colores</span>
@@ -873,16 +933,83 @@ function categorias() {
 }
 const notasDe = (c) => NOTAS.filter(n => (n.tipo === "Mail" ? TIPO_MAIL : (n.tipo || "Otro")) === c);
 
+// "De qué escribo" (antes "Índice"): los temas/secciones como invitación a entrar.
+const NOMBRE_TEMAS = "De qué escribo";
+// En la portada, abajo del título: un anillo de tarjetas que gira (referencia que mandó ella: carrusel
+// circular en 3D). Cada sección es una tarjeta negra en negrita, seguida de sus entradas en letra fina.
+// Gira solo, con el scroll de la página y arrastrando; arriba a la izquierda dice cuál está adelante.
+const POR_SECCION = 5;
+function anillo() {
+  const llenas = categorias().filter(c => notasDe(c).length);
+  if (llenas.length < 2) return null;
+  const items = [];
+  llenas.forEach(c => {
+    items.push({ sec: true, c, t: c, h: "#cat-" + slug(c) });
+    notasDe(c).slice(0, POR_SECCION).forEach(n => items.push({ c, t: esFrase(n) ? excerpt(contenidoFrag(n).split("\n")[0], 48) : (n.titulo || "Sin título"), h: href(n) }));
+  });
+  const N = items.length, paso = 360 / N;
+  const cara = (it, dorso) => {
+    const s = el("span", { className: "cara" + (dorso ? " dorso" : "") }, it.sec ? null : el("small", { textContent: it.c }), el("b", { textContent: it.t }));
+    if (dorso) s.setAttribute("aria-hidden", "true");
+    return s;
+  };
+  const rueda = el("div", { className: "anillo-r" });
+  let k = 0;
+  const cartas = items.map((it, i) => {
+    const a = el("a", { className: "carta-a" + (it.sec ? " sec" : " c" + (k++ % 6)), href: it.h, draggable: false, style: `--ang:${(i * paso).toFixed(3)}deg` }, cara(it, false), cara(it, true));
+    a.onmouseenter = () => mostrar(i, true); a.onmouseleave = () => { fijo = -1; };
+    a.onfocus = () => { foco = i; mostrar(i, true); }; a.onblur = () => { foco = -1; fijo = -1; };
+    rueda.append(a); return a;
+  });
+  const capSec = el("span", { className: "anillo-sec" }), capT = el("span", { className: "anillo-t" });
+  const capLink = el("a", { href: "#" }, capSec, capT);
+  // Con el mouse sobre el título de arriba, el anillo se queda quieto para poder tocarlo.
+  capLink.onmouseenter = () => { fijo = actual; }; capLink.onmouseleave = () => { fijo = -1; };
+  const caja = el("section", { className: "anillo", "aria-label": NOMBRE_TEMAS },
+    el("div", { className: "anillo-cap" }, el("span", { className: "anillo-lab", textContent: NOMBRE_TEMAS }), capLink),
+    rueda,
+    el("div", { className: "anillo-pie" }, el("span", { textContent: "Arrastrá o scrolleá para girar" }), el("a", { href: "#indice", textContent: "Ver todo como lista →" })));
+  // Mostrar arriba a la izquierda la tarjeta de adelante (o la que tiene el mouse encima).
+  let actual = -1, fijo = -1, foco = -1;
+  function mostrar(i, porMouse) {
+    if (porMouse) fijo = i;
+    if (i === actual) return;
+    if (actual >= 0) cartas[actual].classList.remove("frente");
+    actual = i; cartas[i].classList.add("frente");
+    const it = items[i];
+    capSec.textContent = it.sec ? "Sección" : it.c; capT.textContent = it.sec ? it.c : it.t; capLink.href = it.h;
+  }
+  // Giro: un poco solo + el scroll de la página + lo que se arrastre.
+  const quieto = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+  let auto = 0, arr = 0, x0 = null, movido = 0, ultimo = performance.now(), creado = ultimo;
+  caja.addEventListener("pointerdown", e => { x0 = e.clientX; movido = 0; });
+  const mover = e => { if (x0 === null) return; const dx = e.clientX - x0; x0 = e.clientX; arr += dx * 0.35; movido += Math.abs(dx); if (movido > 6) caja.classList.add("arrastrando"); };
+  const soltar = () => { x0 = null; caja.classList.remove("arrastrando"); };
+  window.addEventListener("pointermove", mover); window.addEventListener("pointerup", soltar); window.addEventListener("pointercancel", soltar);
+  caja.addEventListener("click", e => { if (movido > 6) { e.preventDefault(); e.stopPropagation(); movido = 0; } }, true);
+  caja.addEventListener("wheel", e => { if (Math.abs(e.deltaX) > Math.abs(e.deltaY)) arr -= e.deltaX * 0.25; }, { passive: true });
+  function cuadro(t) {
+    if (!caja.isConnected && t - creado > 2000) { window.removeEventListener("pointermove", mover); window.removeEventListener("pointerup", soltar); window.removeEventListener("pointercancel", soltar); return; }
+    const dt = Math.min(64, t - ultimo); ultimo = t;
+    if (!quieto && x0 === null && fijo < 0 && foco < 0) auto += dt * 0.004;
+    const giro = auto + arr + window.scrollY * 0.12;
+    rueda.style.transform = `rotateX(-20deg) rotateY(${(-giro).toFixed(2)}deg)`;
+    if (fijo < 0 && foco < 0) { const i = ((Math.round(giro / paso) % N) + N) % N; mostrar(i, false); }
+    requestAnimationFrame(cuadro);
+  }
+  requestAnimationFrame(cuadro);
+  return caja;
+}
 function renderIndice(v) {
-  document.title = "Índice — Una tal_";
+  document.title = NOMBRE_TEMAS + " — Una tal_";
   const cats = categorias();
   const llenas = cats.filter(c => notasDe(c).length);
   v.replaceChildren(el("article", { className: "article indice" },
-    el("div", { className: "top" }, el("a", { href: "#", textContent: "← Portada" })),
-    el("h2", { textContent: "Índice" }),
-    el("p", { className: "indice-sub", textContent: "Todo lo que hay, ordenado por categoría. Tocá una para leer solo eso." }),
+    el("div", { className: "top" }, el("a", { href: "#", textContent: "← Inicio" })),
+    el("h2", { textContent: NOMBRE_TEMAS }),
+    el("p", { className: "indice-sub", textContent: "Cada sección es un tema distinto. Tocá una para leer solo eso, o mirá qué hay adentro de cada una." }),
     el("div", { className: "indice-grid" }, ...llenas.map(c => el("section", { className: "cat" },
-      el("a", { className: "cat-h", href: "#cat-" + slug(c) }, el("span", { className: "cat-n", textContent: c })),
+      el("a", { className: "cat-h", href: "#cat-" + slug(c) }, el("span", { className: "cat-n", textContent: c }), el("span", { className: "cat-f", "aria-hidden": "true", textContent: "→" })),
       el("ul", { className: "cat-l" }, ...notasDe(c).map(n => el("li", {}, el("a", { href: href(n), textContent: esFrase(n) ? excerpt(contenidoFrag(n), 60) : n.titulo || "Sin título" })))))))));
   // Las categorías vacías no se muestran al público: esas las ve solo ella en el cuaderno ("Todavía vacías").
 }
@@ -893,7 +1020,7 @@ function renderCategoria(v, s, marcar) {
   document.title = c + " — Una tal_";
   const l = notasDe(c), frags = l.filter(esFrase), resto = l.filter(d => !esFrase(d));
   v.replaceChildren(el("article", { className: "article" + (frags.length ? " pag-frag" : "") },
-    el("div", { className: "top" }, el("a", { href: "#indice", textContent: "← Índice" }), el("span", { className: "pill", textContent: "Categoría" })),
+    el("div", { className: "top" }, el("a", { href: "#indice", textContent: "← " + NOMBRE_TEMAS }), el("span", { className: "pill", textContent: "Sección" })),
     el("h2", { textContent: c }),
     frags.length ? seccionFrag(c, frags) : null,
     resto.length || !l.length ? el("div", { className: "list" }, ...(l.length ? resto.map(filaNota) : [el("div", { className: "note", textContent: "Todavía nada por acá." })])) : null));
@@ -936,7 +1063,7 @@ function renderHome(v) {
     azar.onclick = () => { const actual = decodeURIComponent(location.hash.slice(1)); const l = LEER.filter(n => n.id !== actual); location.hash = encodeURIComponent(l[Math.floor(Math.random() * l.length)].id); };
     azarBox = el("div", { className: "azar" }, azar, el("p", { className: "azar-sub", textContent: "Dejá que decida yo, para variar." }));
   }
-  const kids = [el("div", { className: "mast-row" }, mast, azarBox), ticker()];
+  const kids = [el("div", { className: "mast-row" }, mast, azarBox), anillo(), ticker()];
   const lead = LEER[0];
   kids.push(lead
     ? el("section", { className: "lead" }, el("h2", {}, el("a", { href: href(lead), textContent: lead.titulo || "Sin título" })), el("div", {}, lead.bajada ? el("p", { className: "ex", textContent: lead.bajada }) : null, meta(lead)))
@@ -957,7 +1084,7 @@ function renderHome(v) {
   const side = el("aside", { className: "side" },
     buzonBlock());
   const lista = el("section", { className: "lista", id: "lista" },
-    el("div", { className: "lista-h" }, el("p", { className: "sect", id: "lista-t", textContent: "Todas las notas" }), el("a", { className: "lista-ind", href: "#indice", textContent: "Ver por categoría →" })),
+    el("div", { className: "lista-h" }, el("p", { className: "sect", id: "lista-t", textContent: "Todas las notas" }), el("a", { className: "lista-ind", href: "#indice", textContent: "Ver por tema →" })),
     NOTAS.length > 1 && tipos.length > 2 ? chips : null,
     el("div", { className: "list", id: "list" }));
   kids.push(el("div", { className: "cols" }, lista, side));
@@ -1492,7 +1619,7 @@ function route() {
   const id = decodeURIComponent(location.hash.slice(1));
   const d = id && NOTAS.find(n => n.id === id);
   if (id === "sobre") { renderSobre($("view")); contar("/sobre", "Sobre Una tal_"); }
-  else if (id === "indice") { renderIndice($("view")); contar("/indice", "Índice"); }
+  else if (id === "indice") { renderIndice($("view")); contar("/indice", NOMBRE_TEMAS); }
   else if (id.startsWith("cat-")) { renderCategoria($("view"), id.slice(4)); contar("/" + id, document.title); }
   else if (d && esFrase(d)) { window.scrollTo({ top: 0 }); renderCategoria($("view"), slug(d.tipo), d.id); contar(notaPath(d), d.titulo || "Sin título"); return; }
   else if (d) { renderRead($("view"), d); contar(notaPath(d), d.titulo || "Sin título"); }
