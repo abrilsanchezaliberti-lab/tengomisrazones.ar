@@ -491,11 +491,14 @@ textarea.b-in { font-family: var(--f-read); font-size: 16px; line-height: 1.5; r
 .tocadiscos.mini { width: 216px; padding: 8px 7px 7px; box-shadow: 4px 4px 0 var(--ink); }
 .tocadiscos.mini::before { width: 60px; height: 16px; top: -9px; }
 .tocadiscos.mini .td-top { margin-bottom: 6px; }
-.tocadiscos.mini .td-lab, .tocadiscos.mini .td-tema, .tocadiscos.mini .td-nota, .tocadiscos.mini .td-vol { display: none; }
+.tocadiscos.mini .td-nota, .tocadiscos.mini .td-vol { display: none; }
+/* En chiquito igual se ve el título del tocadiscos y la canción (lo pidió ella) */
+.tocadiscos.mini .td-lab { font-size: 13px; }
+.tocadiscos.mini .td-tema { margin: 6px 0 0; font-size: 12.5px; text-align: center; -webkit-line-clamp: 1; }
 .tocadiscos.mini .td-ctrl { margin-top: 6px; justify-content: center; gap: 6px; }
 .tocadiscos.mini .td-b { width: 30px; height: 30px; font-size: 12px; }
 .tocadiscos.mini .td-b.play { width: 34px; height: 34px; font-size: 13px; }
-.tocadiscos.mini .td-top { justify-content: flex-end; }
+.tocadiscos.mini .td-top { justify-content: space-between; }
 .td-video { width: 100%; height: 200px; background: #000; border: 1.5px solid var(--ink); }
 .td-video iframe { display: block; width: 100%; height: 100%; border: 0; }
 .td-tema { margin: 8px 0 6px; font-family: var(--f-read); font-style: italic; font-size: 14px; line-height: 1.3; min-height: 1.3em; overflow: hidden; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; }
@@ -1893,21 +1896,35 @@ function tocadiscos() {
   disco.onclick = () => {
     dice.classList.add("fuera");
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) { delete panel.dataset.abajo; anclar(); cargar(); }
+    if (!panel.hidden) { alFondo = false; delete panel.dataset.abajo; anclar(); cargar(); }
     else if (listo && sonando) yt.pauseVideo();  // cerrado no puede sonar (el video tiene que verse)
   };
   // En el celu el tocadiscos no te sigue al bajar: queda quieto en el lugar de la página donde se abrió
   // (abajo a la izquierda de lo que estabas viendo) y el texto pasa por encima. Lo pidió ella.
   const enCelu = window.matchMedia("(max-width: 560px)");
+  // alFondo: en el celu, cuando la música arranca sola (o al cambiar de nota), el tocadiscos va al final
+  // de todo de la página, así no aparece en el medio al abrir. Para pausarlo hay que bajar hasta ahí.
+  let alFondo = false;
   function anclar() {
-    if (!enCelu.matches) { panel.style.position = panel.style.top = panel.style.bottom = ""; return; }
+    if (!enCelu.matches) { panel.style.position = panel.style.top = panel.style.bottom = ""; document.body.style.paddingBottom = ""; return; }
+    panel.style.position = "absolute"; panel.style.bottom = "auto";
+    if (alFondo) {
+      document.body.style.paddingBottom = (panel.offsetHeight + 40) + "px";
+      panel.style.top = (document.documentElement.scrollHeight - panel.offsetHeight - 20) + "px";
+      return;
+    }
+    document.body.style.paddingBottom = "";
     const abajo = panel.dataset.abajo ? +panel.dataset.abajo : window.scrollY + window.innerHeight - 12;
     panel.dataset.abajo = abajo;
     panel.style.position = "absolute"; panel.style.bottom = "auto";
     panel.style.top = Math.max(window.scrollY + 8, abajo - panel.offsetHeight) + "px";
   }
   // Al cambiar de nota la página vuelve arriba: el tocadiscos se vuelve a acomodar abajo de lo que se ve.
-  window.addEventListener("hashchange", () => { if (panel.hidden) return; delete panel.dataset.abajo; setTimeout(anclar, 60); });
+  window.addEventListener("hashchange", () => {
+    if (panel.hidden) return; delete panel.dataset.abajo;
+    if (enCelu.matches) alFondo = true;
+    setTimeout(anclar, 60); setTimeout(anclar, 700);  // otra vez cuando terminó de armarse la nota
+  });
   enCelu.addEventListener?.("change", () => { delete panel.dataset.abajo; if (!panel.hidden) anclar(); });
   // Achicar: queda solo el video y play / siguiente, para leer tranquilo. Se agranda con el mismo botón.
   const ponerMini = (si) => {
@@ -1928,11 +1945,12 @@ function tocadiscos() {
   // al tocar "Entrar" empieza a sonar bajito. El navegador solo deja sonar después de un toque, por eso
   // arranca con "Entrar". Si igual lo bloquea, queda el tocadiscos abierto con ▶.
   let bajito = false;
-  window.musicaPreparar = () => { ponerMini(true); panel.hidden = false; delete panel.dataset.abajo; anclar(); cargar(); };
+  window.musicaPreparar = () => { alFondo = true; ponerMini(true); panel.hidden = false; delete panel.dataset.abajo; anclar(); cargar(); };
   window.musicaBajito = () => {
     bajito = true; vol.value = 15;
     if (listo) { yt.setVolume(15); if (yt.isMuted()) yt.unMute(); yt.playVideo(); }
     setTimeout(() => { delete panel.dataset.abajo; anclar(); }, 800);
+    setTimeout(anclar, 2000);
   };
 }
 tocadiscos();
