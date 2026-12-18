@@ -457,12 +457,14 @@ textarea.b-in { font-family: var(--f-read); font-size: 16px; line-height: 1.5; r
 @media (max-width: 860px) { .relac-grid { grid-template-columns: minmax(0, 1fr); } }
 .buzon { gap: 18px; }
 /* Pantalla de entrada: caen frases de sus textos y se amontonan abajo; "Una tal_" y "Entrar →" en el medio */
-.entrada { position: fixed; inset: 0; z-index: 1000; background: var(--paper); color: var(--ink); overflow: hidden; cursor: pointer; transition: transform .7s cubic-bezier(.7,0,.3,1); }
+.entrada { position: fixed; inset: 0; height: 100vh; height: 100dvh; z-index: 1000; background: var(--paper); color: var(--ink); overflow: hidden; cursor: pointer; transition: transform .7s cubic-bezier(.7,0,.3,1); }
 .entrada.sale { transform: translateY(-100%); }
 .ent-centro { position: absolute; left: 50%; top: 40%; transform: translate(-50%, -50%); z-index: 2; display: flex; flex-direction: column; align-items: center; gap: 18px; text-align: center; width: max-content; max-width: 92vw; pointer-events: none; }
 .ent-t { margin: 0; font-weight: 900; text-transform: uppercase; letter-spacing: -0.045em; line-height: .85; font-size: clamp(64px, 15vw, 210px); }
 .ent-s { margin: 0; font-family: var(--f-read); font-style: italic; font-size: clamp(16px, 2vw, 20px); color: var(--ink-soft); }
 .ent-btn { pointer-events: auto; font: inherit; font-weight: 800; font-size: 15px; text-transform: uppercase; cursor: pointer; border: 2px solid var(--ink); border-radius: 999px; padding: 10px 24px; background: var(--ink); color: var(--paper); }
+.ent-compu { display: none; margin: -4px 0 0; font-size: 12px; color: var(--ink-soft); }
+@media (max-width: 700px) { .ent-compu { display: block; } }
 .ent-btn:hover { background: var(--paper); color: var(--ink); }
 .cae { position: absolute; left: 0; top: 0; z-index: 1; white-space: nowrap; font-weight: 800; font-size: clamp(13px, 1.5vw, 19px); letter-spacing: -0.01em; padding: .35em .7em; border: 1.5px solid var(--ink); background: var(--cb, var(--paper)); color: var(--ct, var(--ink)); will-change: transform; }
 /* Música: vinilo fijo en el rincón; al tocarlo se abre el tocadiscos (reproductor de YouTube) estilo collage */
@@ -1887,12 +1889,26 @@ function tocadiscos() {
   disco.onclick = () => {
     dice.classList.add("fuera");
     panel.hidden = !panel.hidden;
-    if (!panel.hidden) cargar();
+    if (!panel.hidden) { delete panel.dataset.abajo; anclar(); cargar(); }
     else if (listo && sonando) yt.pauseVideo();  // cerrado no puede sonar (el video tiene que verse)
   };
+  // En el celu el tocadiscos no te sigue al bajar: queda quieto en el lugar de la página donde se abrió
+  // (abajo a la izquierda de lo que estabas viendo) y el texto pasa por encima. Lo pidió ella.
+  const enCelu = window.matchMedia("(max-width: 560px)");
+  function anclar() {
+    if (!enCelu.matches) { panel.style.position = panel.style.top = panel.style.bottom = ""; return; }
+    const abajo = panel.dataset.abajo ? +panel.dataset.abajo : window.scrollY + window.innerHeight - 12;
+    panel.dataset.abajo = abajo;
+    panel.style.position = "absolute"; panel.style.bottom = "auto";
+    panel.style.top = Math.max(window.scrollY + 8, abajo - panel.offsetHeight) + "px";
+  }
+  // Al cambiar de nota la página vuelve arriba: el tocadiscos se vuelve a acomodar abajo de lo que se ve.
+  window.addEventListener("hashchange", () => { if (panel.hidden) return; delete panel.dataset.abajo; setTimeout(anclar, 60); });
+  enCelu.addEventListener?.("change", () => { delete panel.dataset.abajo; if (!panel.hidden) anclar(); });
   // Achicar: queda solo el video y play / siguiente, para leer tranquilo. Se agranda con el mismo botón.
   const ponerMini = (si) => {
     panel.classList.toggle("mini", si);
+    if (!panel.hidden) anclar();
     achicar.textContent = si ? "+" : "–";
     achicar.setAttribute("aria-label", si ? "Agrandar el tocadiscos" : "Achicar el tocadiscos"); achicar.title = si ? "Agrandar" : "Achicar";
     try { sessionStorage.setItem("td-mini", si ? "1" : ""); } catch {}
@@ -1939,7 +1955,8 @@ function pantallaEntrada() {
   const caja = el("div", { className: "entrada", role: "dialog", "aria-label": "Una tal_: entrar a la página" },
     el("div", { className: "ent-centro" },
       el("p", { className: "ent-t" }, "Una tal", el("span", { className: "cursor", textContent: "_" })),
-      el("p", { className: "ent-s", textContent: "Escribo cosas. Después veo qué hago con ellas." }), btn));
+      el("p", { className: "ent-s", textContent: "Escribo cosas. Después veo qué hago con ellas." }), btn,
+      el("p", { className: "ent-compu", textContent: "(Se disfruta más desde la compu.)" })));
   document.body.append(caja);
   document.documentElement.style.overflow = "hidden";
   btn.focus({ preventScroll: true });
@@ -1955,8 +1972,10 @@ function pantallaEntrada() {
   const tecla = (e) => { if (e.key === "Enter" || e.key === "Escape" || e.key === " ") { e.preventDefault(); entrar(); } };
   caja.onclick = entrar; document.addEventListener("keydown", tecla);
   // Las frases caen y se apilan: un "mapa de alturas" por franjas de 6px guarda dónde ya hay algo.
-  const W = window.innerWidth, H = window.innerHeight, paso = 6, alturas = new Array(Math.ceil(W / paso) + 1).fill(0);
-  const tope = H * 0.36, max = W < 700 ? 22 : 40;
+  // Alto real de la pantalla (en el celu la barra del navegador cambia el alto).
+  const W = caja.clientWidth || window.innerWidth, H = caja.clientHeight || (window.visualViewport ? window.visualViewport.height : window.innerHeight);
+  const paso = 6, alturas = new Array(Math.ceil(W / paso) + 1).fill(0);
+  const tope = H * (W < 700 ? 0.3 : 0.36), max = W < 700 ? 20 : 40;
   let i = 0;
   const soltar = () => {
     if (fuera || i >= Math.min(max, frases.length)) return;
@@ -1971,12 +1990,18 @@ function pantallaEntrada() {
     const y = H - base - h, r = (Math.random() * 10 - 5).toFixed(1);
     for (let k = a; k <= b; k++) alturas[k] = base + h * 0.8;
     const fin = `translate(${x}px, ${y}px) rotate(${r}deg)`;
-    if (quieto) f.style.transform = fin;
-    else f.animate([{ transform: `translate(${x}px, ${-h - 30}px) rotate(${-r}deg)` }, { transform: fin }],
-      { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.45,0,.75,1.12)", fill: "forwards" });
-    timer = setTimeout(soltar, quieto ? 0 : 170);
+    f.style.transform = `translate(${x}px, ${-h - 30}px)`;  // arranca arriba, afuera de la pantalla
+    // Siempre caen (ella lo pidió). Si el celu tiene "reducir animaciones", caen más suave y corto.
+    const anim = quieto
+      ? f.animate([{ transform: `translate(${x}px, ${y - 60}px) rotate(${r}deg)`, opacity: 0 }, { transform: fin, opacity: 1 }], { duration: 500, easing: "ease-out", fill: "forwards" })
+      : f.animate([{ transform: `translate(${x}px, ${-h - 30}px) rotate(${-r}deg)` }, { transform: fin }],
+        { duration: 900 + Math.random() * 500, easing: "cubic-bezier(.45,0,.75,1.12)", fill: "forwards" });
+    anim.onfinish = () => { f.style.transform = fin; };
+    timer = setTimeout(soltar, quieto ? 220 : 170);
   };
-  soltar();
+  // Espera a que cargue la letra (si no, las medidas salen mal) y arranca con la pantalla vacía.
+  Promise.race([document.fonts ? document.fonts.ready : Promise.resolve(), new Promise(r => setTimeout(r, 1200))])
+    .then(() => { timer = setTimeout(soltar, 350); });
 }
 </script>
 <script data-goatcounter="https://tengomisrazones.goatcounter.com/count" data-goatcounter-settings='{"no_onload": true}' async src="https://gc.zgo.at/count.js" onload="window.gcListo && window.gcListo()"></script>
